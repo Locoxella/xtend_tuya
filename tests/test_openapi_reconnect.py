@@ -33,6 +33,7 @@ sys.modules[pkg_name] = pkg
 
 openlogging_mod = types.ModuleType(f"{pkg_name}.openlogging")
 openlogging_mod.logger = logging.getLogger("tuya_iot_test")  # type: ignore[attr-defined]
+openlogging_mod.filter_logger = lambda result_info: result_info  # type: ignore[attr-defined]
 sys.modules[f"{pkg_name}.openlogging"] = openlogging_mod
 
 
