@@ -38,7 +38,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          UPSTREAM_TAG=$(gh api repos/azerty9971/xtend_tuya/releases/latest --jq '.tag_name')
+          # Track the newest upstream release, including betas: the smart lock code ships there first.
+          UPSTREAM_TAG=$(gh api repos/azerty9971/xtend_tuya/releases --jq '[.[] | select(.draft | not)][0].tag_name')
+          if [ -z "$UPSTREAM_TAG" ]; then
+            echo "::error title=Upstream release lookup failed::No upstream release tag found"
+            exit 1
+          fi
           UPSTREAM_VERSION="${UPSTREAM_TAG#v}"
           echo "UPSTREAM_TAG=$UPSTREAM_TAG" >> "$GITHUB_ENV"
           echo "UPSTREAM_VERSION=$UPSTREAM_VERSION" >> "$GITHUB_ENV"
@@ -122,7 +127,7 @@ jobs:
             -R "${{ github.repository }}" \
             --target feature/guirnalda-effects \
             --title "$MY_TAG" \
-            --notes "Release synchronized with upstream $UPSTREAM_TAG + custom fork patches (guirnalda effects, smart lock passcodes, and TuyaOpenAPI reconnection deadlock guard)."
+            --notes "Release synchronized with upstream $UPSTREAM_TAG + custom fork patches (guirnalda effects, smart lock passcode safety fixes, and TuyaOpenAPI reconnection wait guard)."
 
       - name: Publish Step Summary & Notice
         if: always()
